@@ -29,6 +29,9 @@ const ibmPlexMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   title: "Second Look",
   description: "A second look before you decide whether to see a doctor.",
+  verification: {
+    google: "7bM1AXE0vSsjMrESa4Ar_2r-EGM8jPeUtPBVn1SyOxQ",
+  },
 };
 
 export default function RootLayout({
