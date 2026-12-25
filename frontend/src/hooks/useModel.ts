@@ -2,6 +2,34 @@
 import { useState, useEffect } from "react";
 import * as tf from "@tensorflow/tfjs";
 
+const SIZE = 224;
+
+/**
+ * Matches training: the central square, resized to 224, as RGB from 0 to 255.
+ * Do not divide by 255 or reorder the channels; the model rescales its own input.
+ */
+function toModelInput(image: HTMLImageElement): tf.Tensor4D {
+  const side = Math.min(image.naturalWidth, image.naturalHeight);
+  const canvas = document.createElement("canvas");
+  canvas.width = SIZE;
+  canvas.height = SIZE;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Canvas is not available");
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(
+    image,
+    (image.naturalWidth - side) / 2,
+    (image.naturalHeight - side) / 2,
+    side,
+    side,
+    0,
+    0,
+    SIZE,
+    SIZE,
+  );
+  return tf.browser.fromPixels(canvas).toFloat().expandDims(0) as tf.Tensor4D;
+}
+
 export function useModel() {
   const [model, setModel] = useState<tf.GraphModel | null>(null);
   const [loading, setLoading] = useState(true);
@@ -18,7 +46,7 @@ export function useModel() {
         }
         
         // Load the graph model from public folder
-        const loadedModel = await tf.loadGraphModel("/models/model_v1/model.json");
+        const loadedModel = await tf.loadGraphModel("/models/model_v2/model.json");
         setModel(loadedModel);
         setError(null);
       } catch (err: unknown) {
@@ -36,31 +64,17 @@ export function useModel() {
     if (!model) return null;
 
     try {
-      // In config_v1.json, size is 224
-      const size = 224;
+      // Let the loading animation paint before inference blocks the main thread.
+      await new Promise((resolve) => setTimeout(resolve, 50));
 
-      // Yield to the browser so the CSS loader animation can render and paint
-      // before we block the main thread with TFJS synchronous tensor operations
-      await new Promise(resolve => setTimeout(resolve, 50));
+      const tensor = tf.tidy(() => toModelInput(imageElement));
+      const prediction = model.predict(tensor) as tf.Tensor;
+      const [score] = await prediction.data();
 
-      const tensor = tf.tidy(() => {
-        const imgTensor = tf.browser.fromPixels(imageElement);
-        const resized = tf.image.resizeBilinear(imgTensor, [size, size]);
-        // Convert RGB to BGR (in case the model was trained with cv2 in Python)
-        const rgb = tf.split(resized, 3, -1);
-        const bgr = tf.concat([rgb[2], rgb[1], rgb[0]], -1);
-        const normalized = bgr.div(tf.scalar(255.0));
-        return normalized.expandDims(0);
-      });
-
-      const prediction = await model.predict(tensor) as tf.Tensor;
-      const data = await prediction.data();
-      const probability = data[0];
-      
       tensor.dispose();
       prediction.dispose();
 
-      return probability;
+      return score;
     } catch (err) {
       console.error("Prediction error:", err);
       return null;

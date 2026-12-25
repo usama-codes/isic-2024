@@ -1,0 +1,13 @@
+{
+  "id": "iusamaayaz/second-look-v2-training",
+  "title": "second-look-v2-training",
+  "code_file": "train_v2.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "competition_sources": ["isic-2024-challenge"],
+  "dataset_sources": [],
+  "kernel_sources": []
+}

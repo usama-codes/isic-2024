@@ -66,7 +66,7 @@ export default function ConfidenceRing({
       <span className="sr-only">
         {state === 'indeterminate' 
           ? 'Analyzing' 
-          : `${Math.round(value)} percent confidence, ${predictionClass}`}
+          : `${Math.round(value)} out of 100 model score, ${predictionClass}`}
       </span>
 
       <svg
@@ -136,7 +136,7 @@ export default function ConfidenceRing({
               </span>
               {size === 'lg' && (
                 <span className="text-body-sm text-ink-muted mt-1">
-                  confidence
+                  score out of 100
                 </span>
               )}
             </>

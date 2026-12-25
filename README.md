@@ -23,7 +23,7 @@ Upload a clear photo of a skin spot and receive an instant, private, browser-bas
 - Upload an image by selecting a file or dragging and dropping it into the app.
 - Validate image type and basic quality before analysis.
 - Run inference directly in the browser with TensorFlow.js and WebGL acceleration when available.
-- Get a probability score with a clear confidence ring and an easy-to-read result state.
+- Get a score out of 100, where 50 and above is flagged. It is not the chance of cancer.
 - See a **Flagged** or **Lower Concern** classification based on the configured model threshold.
 - Review plain-language guidance explaining what the result means and what to do next.
 - Replace the photo or start a new scan without leaving the page.
@@ -78,7 +78,7 @@ Upload a clear photo of a skin spot and receive an instant, private, browser-bas
 
 </div>
 
-The model pipeline supports Keras, SavedModel, quantized TensorFlow Lite, and TensorFlow.js formats. The web app loads the browser-ready graph model from `frontend/public/models` and performs image preprocessing before prediction.
+The web app loads the browser-ready graph model from `frontend/public/models` and performs image preprocessing before prediction.
 
 ## 🚀 Getting started
 
@@ -108,7 +108,30 @@ npm start
 
 ## 🧪 Model and data notes
 
-The project is built around the ISIC 2024 skin lesion dataset and includes model conversion and inference utilities for research and deployment experiments. The app uses a configured image size and threshold so the browser model and displayed risk state stay aligned.
+The model is an EfficientNetB0 trained on the ISIC 2024 dataset. Patients were split into five groups, so no patient appears in both training and testing. One group, 207 patients, was kept out of training and used only for the results below.
+
+| Test result | Value | 95% interval |
+|---|---|---|
+| AUC | 0.909 | 0.862–0.944 |
+| Cancers caught | 66 of 83 (80%) | 66–89% |
+| Harmless spots correctly left alone | 83% | 81–84% |
+
+The cut-off was chosen on a different group of patients to catch 90% of cancers. On the test group it caught 80%.
+
+**What went wrong in the first version**
+
+- At its cut-off it caught 6 of the 79 cancers in its own validation set.
+- Every patient in that validation set also appeared in training, so its AUC of 0.87 was optimistic.
+- The website sent it photos with red and blue swapped.
+- Brightness was scaled down twice.
+
+**Limits**
+
+- It missed 17 of the 83 cancers in the test group.
+- Cancer is rare in this data, so about 1 in 190 flagged spots was cancer.
+- It learned from small crops of 3D total-body photographs. It has not been tested on phone photos.
+
+The training script is [`training/train_v2.py`](training/train_v2.py) and the full results, including the three other models trained as a check, are in [`training/results.json`](training/results.json). Files in `models/` and `scripts/` belong to the first version.
 
 ## 🤝 Contributing
 

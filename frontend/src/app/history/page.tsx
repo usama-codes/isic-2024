@@ -1,4 +1,5 @@
 "use client";
+import { displayScore } from "@/lib/score";
 import React, { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { db } from "@/lib/firebase";
@@ -146,7 +147,7 @@ export default function HistoryPage() {
   // --- DETAIL VIEW ---
   if (selectedRecord) {
     const isHigh = selectedRecord.isHighRisk;
-    const pct = selectedRecord.probability * 100;
+    const pct = displayScore(selectedRecord.probability, selectedRecord.threshold);
     const predictionClass = isHigh ? "flagged" : "benign-leaning";
 
     return (
@@ -272,7 +273,7 @@ export default function HistoryPage() {
 
           {filteredRecords.map((rec) => {
             const isHigh = rec.isHighRisk;
-            const pct = (rec.probability * 100).toFixed(1);
+            const score = displayScore(rec.probability, rec.threshold);
 
             return (
               <button
@@ -287,7 +288,7 @@ export default function HistoryPage() {
                     {/* Small ring overlay on thumbnail per spec */}
                     <div className="absolute -bottom-1 -right-1 bg-surface rounded-full p-0.5">
                       <ConfidenceRing
-                        value={rec.probability * 100}
+                        value={score}
                         size="sm"
                         state="settled"
                         predictionClass={isHigh ? "flagged" : "benign-leaning"}
@@ -301,7 +302,7 @@ export default function HistoryPage() {
                     >
                       {isHigh ? "Flagged" : "Lower Concern"}
                     </span>
-                    <span className="text-data text-ink mt-0.5">{pct}%</span>
+                    <span className="text-data text-ink mt-0.5">Score {score}</span>
                   </div>
                 </div>
 

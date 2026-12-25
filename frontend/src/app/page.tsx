@@ -4,6 +4,7 @@ import { useModel } from "@/hooks/useModel";
 import { useAuth } from "@/context/AuthContext";
 import { db } from "@/lib/firebase";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { displayScore } from "@/lib/score";
 import { useAnalysis } from "@/context/AnalysisContext";
 import Link from "next/link";
 import LensFrame from "@/components/LensFrame";
@@ -30,7 +31,7 @@ export default function Home() {
   const imageRef = useRef<HTMLImageElement>(null);
 
   useEffect(() => {
-    fetch("/configs/config_v1.json")
+    fetch("/configs/config_v2.json")
       .then((r) => r.json())
       .then(setConfig)
       .catch(console.error);
@@ -91,7 +92,7 @@ export default function Home() {
             probability: prob,
             threshold: config.threshold,
             isHighRisk: prob >= config.threshold,
-            modelVersion: "v1",
+            modelVersion: "v2",
             timestamp: serverTimestamp(),
           });
         } catch (e) {
@@ -112,11 +113,14 @@ export default function Home() {
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
-  const pct = result !== null ? result * 100 : null;
+  const pct =
+    result !== null && config !== null
+      ? displayScore(result, config.threshold)
+      : null;
   const isHigh =
     result !== null && config !== null && result >= config.threshold;
 
-  // For v1, we map high risk to flagged, low risk to benign-leaning.
+  // We map high risk to flagged, low risk to benign-leaning.
   // We don't have a middle "uncertain" threshold defined in config yet.
   const predictionClass = isHigh ? "flagged" : "benign-leaning";
 
@@ -275,6 +279,12 @@ export default function Home() {
                               size="lg"
                               predictionClass={predictionClass}
                             />
+                            {config && (
+                              <p className="mt-3 text-body-sm text-ink-muted text-center">
+                                Flagged from 50.
+                                This is not the chance of cancer.
+                              </p>
+                            )}
                           </div>
                         </div>
 
@@ -287,8 +297,8 @@ export default function Home() {
                         <div className="w-full mb-8">
                           <p className="text-body text-ink">
                             {isHigh
-                              ? "The model detected visual patterns frequently associated with melanoma. This does not mean you have skin cancer, but it is a strong signal to have a professional examine it."
-                              : "The model did not find strong visual patterns typically associated with melanoma in this image. Continue monitoring the spot for any changes in size, shape, or color."}
+                              ? "The model scored this spot above its cut-off. Most flagged spots turn out to be harmless, because the cut-off is set low to miss fewer cancers. Have a professional look at it."
+                              : "The model scored this spot below its cut-off. It still misses some cancers, so see a professional if the spot is new, changing, or worries you."}
                           </p>
                         </div>
 
