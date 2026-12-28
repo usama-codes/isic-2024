@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/seo";
 
-const SITE_URL = "https://isic-2024.vercel.app";
 
 // Public pages only: login, profile and history are account pages.
 export default function sitemap(): MetadataRoute.Sitemap {

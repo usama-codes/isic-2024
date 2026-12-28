@@ -4,6 +4,7 @@ import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { AnalysisProvider } from "@/context/AnalysisContext";
 import AppShell from "@/components/AppShell";
+import { pageMetadata, SITE_URL } from "@/lib/seo";
 import { Analytics } from "@vercel/analytics/next";
 
 const fraunces = Fraunces({
@@ -27,8 +28,12 @@ const ibmPlexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Second Look",
-  description: "A second look before you decide whether to see a doctor.",
+  metadataBase: new URL(SITE_URL),
+  ...pageMetadata(
+    "/",
+    "Second Look: check a skin spot privately with AI",
+    "Check a photo of a skin spot with AI that runs on your device, then decide whether to see a doctor. A screening aid, not a medical diagnosis.",
+  ),
   verification: {
     google: "7bM1AXE0vSsjMrESa4Ar_2r-EGM8jPeUtPBVn1SyOxQ",
   },
